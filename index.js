@@ -1492,9 +1492,11 @@ const proxyHostCamaramarStream = "https://jl6dcfhxupw4gk4hvy4pxmhjoa0lmhwd.lambd
 // 2 = panorámica, 3 = North Canyon View), e engadindo "&photo=1" dá a instantánea.
 const proxyHostNazare = "https://jl6dcfhxupw4gk4hvy4pxmhjoa0lmhwd.lambda-url.eu-west-1.on.aws/?type=nazare&cam=";
 
-//const URL_MINISTERIO = "https://sedeaplicaciones.minetur.gob.es";
-//const FUEL_PRICES_HOST = "https://energia.serviciosmin.gob.es";
-const FUEL_PRICES_HOST = "https://sedeaplicaciones.minetur.gob.es";
+// O ministerio publica o mesmo servizo REST en dous hosts e ás veces un deles cae
+// (decembro 2026: sedeaplicaciones daba 503 sempre). fetchFuelJson (fuelprices.js)
+// proba o primeiro e, se falla, repite a mesma ruta no seguinte. Ambos teñen CORS.
+const FUEL_PRICES_HOSTS = ["https://energia.serviciosmin.gob.es", "https://sedeaplicaciones.minetur.gob.es"];
+const FUEL_PRICES_HOST = FUEL_PRICES_HOSTS[0];
 const FUEL_PRICES_API_URL = FUEL_PRICES_HOST + "/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAAProducto/12/4";
 
 

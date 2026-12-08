@@ -75,8 +75,9 @@ through AWS Lambda / API Gateway proxies. These URLs are hardcoded constants:
   (reload the playlist and carry on) if it actually sees a 404. `&photo=1` returns a single JPEG
   instead of the stream: near-free compared to relaying ~1.5 Mbit/s per viewer through Lambda, and
   it is what every nazarewaves turn falls back to.
-- Fuel prices come straight from `sedeaplicaciones.minetur.gob.es` (`FUEL_PRICES_*` in
-  `index.js`), Spanish tides from `ideihm.covam.es`, current temperature from `api.open-meteo.com`.
+- Fuel prices come straight from the ministry (`FUEL_PRICES_*` in
+  `index.js`; `FUEL_PRICES_HOSTS` lists `energia.serviciosmin.gob.es` first and
+  `sedeaplicaciones.minetur.gob.es` as fallback, tried in order by `fetchFuelJson`), Spanish tides from `ideihm.covam.es`, current temperature from `api.open-meteo.com`.
 - Portugal beaches (e.g. Costa de Caparica, Nazaré) call IPMA directly (`api.ipma.pt`,
   CORS-enabled, no proxy) for the forecast. Two different endpoints, picked by the last
   (`agregado`) argument of `getPrevisionIPMA`: `open-data/forecast/meteorology/cities/daily/<id>`

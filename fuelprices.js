@@ -42,11 +42,32 @@ async function fetchFuelJson(url) {
 		// sessionStorage non dispoñible ou JSON corrupto: ignórase e séguese co fetch.
 	}
 
-	const response = await fetch(url);
-	if (!response.ok) {
-		throw new Error('Network response was not ok');
+	// Hosts alternativos do ministerio (FUEL_PRICES_HOSTS en index.js): se a URL vai a un
+	// deles e falla (503, rede, JSON roto), repítese a mesma ruta nos outros.
+	const urls = [url];
+	const host = FUEL_PRICES_HOSTS.find(h => url.startsWith(h));
+	if (host) {
+		FUEL_PRICES_HOSTS.filter(h => h !== host).forEach(h => urls.push(h + url.substring(host.length)));
 	}
-	const data = await response.json();
+
+	let data;
+	let lastError;
+	for (const u of urls) {
+		try {
+			const response = await fetch(u);
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status + ' (' + new URL(u).host + ')');
+			}
+			data = await response.json();
+			break;
+		} catch (e) {
+			console.warn('Fuel fetch failed: ' + u + ' -> ' + e.message);
+			lastError = e;
+		}
+	}
+	if (data === undefined) {
+		throw lastError;
+	}
 	try {
 		sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), data: data }));
 	} catch (e) {
@@ -216,6 +237,7 @@ async function loadGasolinera(text, id_municipio, lat, lon, fuel_distancia_max_k
 		container.innerHTML = "";
 	}
 
+	let td_style;
 	if (id_municipio != -1) {
 		$('#iconoGasolinera-' + id_municipio).css('display', 'none');
 		td_style = "style=\"border:none;\"";
@@ -253,7 +275,6 @@ async function loadGasolinera(text, id_municipio, lat, lon, fuel_distancia_max_k
 		.then(data => {
 			//console.log('Gasolinera data: ', data);
 			const list = data.ListaEESSPrecio || [];
-			innerHTML = "";
 
 			getSafeLocation().then((pos) => {
 				const currentLat = pos.latitude;
@@ -317,19 +338,16 @@ async function loadGasolinera(text, id_municipio, lat, lon, fuel_distancia_max_k
 				// Render table
 				result.forEach(item => {
 
-					repostaje = 50 * item._price;
-					if (item._distanceCurrent !== "???") {
-						extra_info = `<br><small>(${item._distanceCurrent.toFixed(2)} km.)</small><br><small>50l: ${(repostaje).toFixed(2)}€</small></td>`;
-					} else {
-						extra_info = `<br><small>50l: ${(repostaje).toFixed(2)}€</small></td>`;
-					}
+					const repostaje = 50 * item._price;
+					const extra_info = (item._distanceCurrent !== "???")
+						? `<br><small>(${item._distanceCurrent.toFixed(2)} km.)</small><br><small>50l: ${repostaje.toFixed(2)}€</small></td>`
+						: `<br><small>50l: ${repostaje.toFixed(2)}€</small></td>`;
 
 					const row = document.createElement("tr");
 					row.innerHTML = `
 						<td ${td_style}>
 						<a href="#" onclick="openMaps(event,${item._lat},${item._lon})">
-						<strong>${getField(item, ["Rótulo", "Rotulo"])}</a>
-						</strong>&nbsp;<img src='img/dot.png' height='15px'><br>
+						<strong>${getField(item, ["Rótulo", "Rotulo"])}</strong></a>&nbsp;<img src='img/dot.png' height='15px'><br>
 						<small>(${getField(item, ["Horario"])})</small><br>
 						<small>${getField(item, ["Dirección", "Direccion"])}</small><br>
 						<small>${getField(item, ["Localidad"])}</small></td>
