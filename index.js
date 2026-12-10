@@ -290,7 +290,7 @@ function showOnlyAlternative(videoid, alternative, alternativeurl) {
 	showAlternative(videoid, alternative, alternativeurl);
 }
 
-async function showVideo(url, videoid, alternative = '', alternativeurl = '', fallbackurl = '', useIframe = false) {
+async function showVideo(url, videoid, alternative = '', alternativeurl = '', fallbackurl = '', useIframe = false, iframeAspectRatio = '16 / 9') {
 	var video = document.getElementById(videoid);
 	var image = document.getElementById(videoid + "-unavailable");
 	let urlToUse = url;
@@ -301,9 +301,9 @@ async function showVideo(url, videoid, alternative = '', alternativeurl = '', fa
 		}
 		video.src = url;
 		video.style.width = getAncho();
-		video.style.maxWidth = '1300px';
+		video.style.maxWidth = '100%';
 		video.style.height = 'auto';
-		video.style.aspectRatio = '16 / 9';
+		video.style.aspectRatio = iframeAspectRatio;
 		video.style.border = '0';
 		video.style.display = 'block';
 		video.style.margin = '16px auto 0';
@@ -417,12 +417,18 @@ function showSnapshot(url, imgid, refreshSeconds = 120) {
 	}
 
 	// Un só temporizador por imaxe aínda que se volva chamar a init().
+	// Con 0 indícase un stream continuo, como MJPEG, que non necesita recargarse.
 	if (img.dataset.snapshotTimer) {
 		clearInterval(Number(img.dataset.snapshotTimer));
+		delete img.dataset.snapshotTimer;
 	}
-	img.dataset.snapshotTimer = setInterval(recarga, refreshSeconds * 1000);
+	if (refreshSeconds > 0) {
+		img.dataset.snapshotTimer = setInterval(recarga, refreshSeconds * 1000);
+	}
 
 	img.style.width = getAncho();
+	img.style.height = 'auto';
+	img.style.maxWidth = '100%';
 	recarga();
 }
 
@@ -446,6 +452,7 @@ function esStreamHls(url) {
 async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, isPausado = false) {
 	const img = document.getElementById(baseid + '-img');
 	const video = document.getElementById(baseid + '-video');
+	const iframe = document.getElementById(baseid + '-iframe');
 	const title = document.getElementById(baseid + '-title');
 	const unavailable = document.getElementById(baseid + '-unavailable');
 
@@ -473,6 +480,10 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 
 	aplicaAncho(img);
 	aplicaAncho(video);
+	if (iframe) {
+		aplicaAncho(iframe);
+		iframe.style.display = 'none';
+	}
 	// Arrancamos amosando a primeira quenda (amosa() máis abaixo): se puxésemos os dous
 	// en 'block' aquí, verianse á vez ata o primeiro toggle.
 	img.style.display = 'block';
@@ -504,10 +515,11 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 		return extra;
 	}
 
-	function creaQuenda(url, label, urlAlternativa, stream) {
+	function creaQuenda(url, label, urlAlternativa, stream, embedded) {
 		const quenda = {
 			url: url,
 			label: label,
+			embedded: !!embedded,
 			// Por defecto decídeo a extensión, pero unha quenda pode forzalo: os proxys de
 			// nazarewaves (proxyHostNazare) e camaramar (proxyHostCamaramarStream) devolven
 			// un m3u8 nunha url que non acaba en .m3u8, e sen isto trataríase como instantánea.
@@ -520,6 +532,7 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 			srcAlternativa: urlAlternativa ? urlAlternativa + '?nocache=' + ms : '',
 			stampAlternativa: ms,
 			video: null,
+			iframe: null,
 			hls: null,
 			cargaParada: false,
 			// Ata que hls.js non emite MANIFEST_PARSED non se pode parar a carga desta
@@ -527,7 +540,10 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 			listo: false,
 			fallou: false
 		};
-		if (quenda.stream) {
+		if (quenda.embedded && iframe) {
+			quenda.iframe = iframe;
+			quenda.stream = false;
+		} else if (quenda.stream) {
 			quenda.video = videoLibre || creaVideoExtra();
 			videoLibre = null;
 		}
@@ -535,7 +551,7 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 	}
 
 	const quendas = (listaQuendas || []).map(function (q) {
-		return creaQuenda(q.url, q.label, q.alternativa, q.stream);
+		return creaQuenda(q.url, q.label, q.alternativa, q.stream, q.iframe);
 	});
 	if (quendas.length === 0) {
 		console.error('No hai quendas para alternateMediaVarias: ' + baseid);
@@ -578,7 +594,7 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 	}
 
 	async function arranca(q) {
-		if (!q.stream) {
+		if (!q.stream || q.embedded) {
 			return;
 		}
 
@@ -636,6 +652,10 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 	});
 
 	function oculta(q) {
+		if (q.iframe) {
+			q.iframe.style.display = 'none';
+			return;
+		}
 		if (!q.video) {
 			return;
 		}
@@ -651,8 +671,14 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 	}
 
 	function amosa(q) {
-		if (q.stream && !q.fallou) {
+		if (q.iframe) {
 			img.style.display = 'none';
+			video.style.display = 'none';
+			q.iframe.src = q.url;
+			q.iframe.style.display = 'block';
+		} else if (q.stream && !q.fallou) {
+			img.style.display = 'none';
+			if (iframe) iframe.style.display = 'none';
 			if (q.cargaParada && q.hls) {
 				// startLoad() sen posición retoma no bordo do directo.
 				q.hls.startLoad();
@@ -667,6 +693,7 @@ async function alternateMediaVarias(baseid, listaQuendas, intervalSeconds = 5, i
 				q.video.play().catch(e => console.log('Play error:', e));
 			}
 		} else {
+			if (iframe) iframe.style.display = 'none';
 			refrescaAlternativa(q);
 			img.src = q.fallou ? q.srcAlternativa : q.src;
 			img.style.display = 'block';

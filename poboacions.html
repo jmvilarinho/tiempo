@@ -13,6 +13,7 @@
 		15073:50017, // Ribeira (Santa Uxía de Ribeira)
 		36026:68604, // Marín
 		37274:0, // Salamanca (sin Meteogalicia)
+		40194:0, // Segovia (sin Meteogalicia)
 	}
 
 	// Lista de poboacións dispoñibles. Para engadir unha nova, engade unha
@@ -55,22 +56,48 @@
 <section style="text-align:center;">
 	<div class="rt-container">
 		<div class="col-rt-12">
-			<a href='https://www.g24.gal/-/praza-do-obradoiro' rel="noreferrer" target=camaramar>
-				<p>Praza do Obradoiro</p>
-			</a>
+			<div id="Obradoiro-alternative" style="margin: 0; padding: 0;">
+				<a href="https://www.g24.gal/-/praza-do-obradoiro" rel="noreferrer" target="camaramar">
+					<p id="Obradoiro-title" style="margin: 5px 0;">Praza do Obradoiro</p>
+				</a>
+			</div>
 			<div style="visibility: hidden" id="Obradoiro-unavailable"><img width="100" src=img/unavailable.png></div>
-			<video controls id="Obradoiro"><source /><p>Your browser does not support H.264/MP4.</p></video>
+			<img id="Obradoiro-img" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0;">
+			<video controls id="Obradoiro-video" style="width: 100%; max-width: 1300px; height: auto; display: none; margin: 0;">
+				<source>
+				<p>Your browser does not support H.264/MP4.</p>
+			</video>
+			<div style="height: 5px;"></div>
 			<div id='Obradoiro-temperatura'></div>
 			<div id='Obradoiro-prevision'></div>
 		</div>
 	</div>
 </section>`,
 			init: function () {
-				var url = 'https://www.crtvg.es:1554/hls/obradoiro/index.m3u8';
 				getPrevisionMunicipio(15078, 'Obradoiro-prevision', 2216, 42.880464, -8.545735);
 				getTemperatura('Obradoiro-temperatura', 42.880464, -8.545735);
-				// Devólvese a promesa para que render_poboacions() poida agardar por ela.
-				return showVideo(url, 'Obradoiro')
+				return alternateMediaVarias('Obradoiro', [
+					{
+						url: 'https://www.crtvg.es:1554/hls/obradoiro/index.m3u8',
+						label: 'Praza do Obradoiro',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/obradoiro.jpg'
+					},
+					{
+						url: 'https://www.crtvg.es:1554/hls/catedral_nl/index.m3u8',
+						label: 'Catedral de Santiago 2',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/catedral_nl.jpg'
+					},
+					{
+						url: 'https://www.crtvg.es:1554/hls/praterias/index.m3u8',
+						label: 'Praza das Praterías',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/praterias.jpg'
+					},
+					{
+						url: 'https://www.crtvg.es:1554/hls/quintana/index.m3u8',
+						label: 'Praza da Quintana',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/quintana.jpg'
+					}
+				], 10, true);
 			}
 		},
 		{
@@ -80,21 +107,38 @@
 <section style="text-align:center;">
 	<div class="rt-container">
 		<div class="col-rt-12">
-			<a href='https://www.g24.gal/-/a-coru%C3%B1a-fixa-' target=camaramar>
-				<p>A Coruña</p>
-			</a>
+			<div id="Riazor-alternative" style="margin: 0; padding: 0;">
+				<a href="https://www.g24.gal/-/a-coru%C3%B1a-fixa-" rel="noreferrer" target="camaramar">
+					<p id="Riazor-title" style="margin: 5px 0;">A Coruña</p>
+				</a>
+			</div>
 			<div style="visibility: hidden" id="Riazor-unavailable"><img width="100" src=img/unavailable.png></div>
-			<video controls id="Riazor"><source /><p>Your browser does not support H.264/MP4.</p></video>
+			<img id="Riazor-img" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0;">
+			<video controls id="Riazor-video" style="width: 100%; max-width: 1300px; height: auto; display: none; margin: 0;">
+				<source>
+				<p>Your browser does not support H.264/MP4.</p>
+			</video>
+			<div style="height: 5px;"></div>
 			<div id='Riazor-temperatura'></div>
 			<div id='Riazor-prevision'></div>
 		</div>
 	</div>
 </section>`,
 			init: function () {
-				var url = 'https://www.crtvg.es:1554/hls/coruna/index.m3u8';
 				getPrevisionMunicipio(15030, 'Riazor-prevision', 2137, 43.370865, -8.395928);
 				getTemperatura('Riazor-temperatura', 43.370865, -8.395928);
-				return showVideo(url, 'Riazor')
+				return alternateMediaVarias('Riazor', [
+					{
+						url: 'https://www.crtvg.es:1554/hls/coruna/index.m3u8',
+						label: 'A Coruña',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/coruna.jpg'
+					},
+					{
+						url: 'https://www.crtvg.es:1554/hls/mcoruna/index.m3u8',
+						label: 'A Coruña (móbil)',
+						alternativa: 'https://www.g24.gal/prog24/ARQUIVO/CAMARAS_WEB/mcoruna.jpg'
+					}
+				], 10, true);
 			}
 		},
 		{
@@ -249,6 +293,48 @@
 				getPrevisionMunicipio(37274, 'Salamanca-prevision', 0, 40.9603, -5.6639);
 				getTemperatura('Salamanca-temperatura', 40.9603, -5.6639);
 				return showVideo(url, 'Salamanca', 'Hotel Fonseca - Salamanca', alternativeuri, '', true);
+			}
+		},
+		{
+			key: 'Segovia',
+			name: 'Segovia',
+			html: `
+<section style="text-align:center;">
+	<div class="rt-container">
+		<div class="col-rt-12">
+			<div id="Segovia-alternative" style="margin: 0; padding: 0;">
+				<a href="https://www.turismodesegovia.com/es/webcam-segovia" rel="noreferrer" target="camaramar">
+					<p id="Segovia-title" style="margin: 5px 0;">Webcam de Segovia</p>
+				</a>
+			</div>
+			<div style="visibility: hidden" id="Segovia-unavailable"><img width="100" src="img/unavailable.png"></div>
+			<img id="Segovia-img" alt="Webcam de Segovia" style="width: 100%; height: auto; max-width: 100%; display: block; margin: 0;">
+			<video controls id="Segovia-video" style="width: 100%; height: auto; max-width: 100%; display: none; margin: 0;">
+				<source>
+				<p>Your browser does not support H.264/MP4.</p>
+			</video>
+			<iframe id="Segovia-iframe" loading="lazy" title="Webcam de InfoSegovia" allowfullscreen
+				style="width: 100%; height: auto; aspect-ratio: 4 / 3; max-width: 100%; display: none; margin: 0; border: 0;"></iframe>
+			<div style="height: 5px;"></div>
+			<div id="Segovia-temperatura"></div>
+			<div id="Segovia-prevision"></div>
+		</div>
+	</div>
+</section>`,
+			init: function () {
+				getPrevisionMunicipio(40194, 'Segovia-prevision', 0, 40.9429, -4.1088);
+				getTemperatura('Segovia-temperatura', 40.9429, -4.1088);
+				return alternateMediaVarias('Segovia', [
+					{
+						url: 'https://webcam.turismodesegovia.com:7493/control/faststream.jpg?stream=full&fps=30',
+						label: 'Webcam de Segovia'
+					},
+					{
+						url: 'https://www.ipcamlive.com/player/player.php?alias=6747645b2b3b7&autoplay=1&token=ktFPGexzJmsQ4aukoYUU4DgC8cCb9rxE7gNVzVftiac%3D',
+						label: 'Webcam de InfoSegovia',
+						iframe: true
+					}
+				], 10, true);
 			}
 		},
 	];
