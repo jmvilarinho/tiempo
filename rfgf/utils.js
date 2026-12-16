@@ -508,6 +508,50 @@ function isSameWeek(date1, date2) {
 
 
 
+// Indicador de carga por equipos (favoritos e calendario), pintado en #equipo_load.
+// Leva a conta de feitos/total e os nomes dos que faltan, en vez do vello
+// "pendientes N", que só contaba as peticións en voo (ata 6), non as da cola, e
+// que descadraba porque as cadeas fetch facían pop dúas veces nos erros.
+// Uso: var p = progreso_carga(lista); p.marca(equipo, ok) ao rematar cada un;
+// p.remata() ao final (amosa os que fallaron ou non contestaron, ou borra).
+function progreso_carga(lista) {
+	var p = {
+		total: lista.length,
+		feitos: 0,
+		pendentes: lista.slice(),
+		erros: []
+	};
+	p.pinta = function () {
+		var pct = p.total > 0 ? Math.round(100 * p.feitos / p.total) : 0;
+		var nomes = p.pendentes.map(e => getEquipoName(e, e)).join(', ');
+		$('#equipo_load').html('<div class="carga_progreso">'
+			+ '<span class="carga_spin"></span>'
+			+ '<span class="carga_texto">Cargando equipos ' + p.feitos + ' de ' + p.total + '</span>'
+			+ '<span class="carga_barra"><span style="width: ' + pct + '%"></span></span>'
+			+ (nomes != '' ? '<div class="carga_pendentes">Pendentes: ' + nomes + '</div>' : '')
+			+ '</div>');
+	};
+	p.marca = function (equipo, ok) {
+		var i = p.pendentes.indexOf(equipo);
+		if (i >= 0)
+			p.pendentes.splice(i, 1);
+		p.feitos += 1;
+		if (ok === false)
+			p.erros.push(equipo);
+		p.pinta();
+	};
+	p.remata = function () {
+		// os que seguen pendentes son os que non contestaron antes do tope
+		var sen_datos = p.erros.concat(p.pendentes).map(e => getEquipoName(e, e));
+		if (sen_datos.length > 0)
+			$('#equipo_load').html('<div class="carga_progreso carga_erro">Sen datos de: ' + sen_datos.join(', ') + '</div>');
+		else
+			$('#equipo_load').html('');
+	};
+	p.pinta();
+	return p;
+}
+
 // showing loading
 function displayLoading() {
 	loader = document.querySelector("#loading");

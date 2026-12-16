@@ -235,9 +235,11 @@ When changing data sources, update these constants rather than scattering URLs.
   every 300 ms, which with a warm cache *was* the whole load time: 610 ms for eight
   favourites, of which 26 ms were the requests. Compute the worker count **before** the loop
   (`var fios = Math.min(6, por_cargar.length)`) — the workers shrink `por_cargar`, so
-  evaluating it in the `for` condition starts fewer of them than intended. Note
-  `favorite_load` is declared with `var` in `favoritos.js`, `calendario.js` *and*
-  `plantilla.js`, so they share one global; `plantilla.js` still gates with the 300 ms poll.
+  evaluating it in the `for` condition starts fewer of them than intended. Progress goes
+  through `progreso_carga(lista)` in `utils.js` (`marca(equipo, ok)` per team, `remata()` at
+  the end), painted in `#equipo_load`: done/total, a bar and the names still pending, then the
+  teams that failed or timed out. `get_data_equipo_async*` resolve to `true`/`false` for that.
+  Only `plantilla.js` still uses `favorite_load` and the 300 ms poll.
 - **`rfgf/utils.js`** is the shared toolkit: routing, the nav button bar (`crea_botons`,
   `add_back`), cookies, team metadata lookups, result colouring (`color_goles`), week/date
   helpers, loading spinner.

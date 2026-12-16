@@ -398,3 +398,58 @@ input {
 	top: 0;
 }
 
+
+/* Indicador de carga por equipos de favoritos/calendario (progreso_carga en utils.js) */
+.carga_progreso {
+	margin: 6px 0;
+	padding: 6px 10px;
+	border-radius: 6px;
+	background-color: #f3eefb;
+	color: #333;
+	font-size: 16px;
+}
+
+.carga_progreso.carga_erro {
+	background-color: #fdecea;
+	color: #8a1c1c;
+}
+
+.carga_spin {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 8px;
+	vertical-align: middle;
+	border: 3px solid #e0d4f5;
+	border-top-color: #9c41f2;
+	border-radius: 100%;
+	animation: spin 1s infinite linear;
+}
+
+.carga_texto {
+	vertical-align: middle;
+}
+
+.carga_barra {
+	display: inline-block;
+	width: 160px;
+	height: 8px;
+	margin-left: 10px;
+	vertical-align: middle;
+	background-color: #e0d4f5;
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.carga_barra > span {
+	display: block;
+	height: 100%;
+	background-color: #9c41f2;
+	transition: width 0.3s ease;
+}
+
+.carga_pendentes {
+	margin-top: 4px;
+	font-size: 14px;
+	color: #666;
+}

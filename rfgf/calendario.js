@@ -1,5 +1,4 @@
 var ec;
-var favorite_load = [];
 var arr_datos = [];
 var arr_event = [];
 
@@ -21,15 +20,15 @@ async function load_calendario(addHistory = true) {
 	$('#results').html('');
 	$('#other_msg').html(''); // a orixe dos datos non ten sentido cun equipo por petición
 	add_back('calendario');
-	$('#results').append('<div id="equipo_load">(Cargando datos ...)</div><main class="row" style="white-space: wrap;" ><div id="ec" class="col"></div></main>');
+	$('#results').append('<div id="equipo_load"></div><main class="row" style="white-space: wrap;" ><div id="ec" class="col"></div></main>');
 
 	creaCalendario();
 	arr_datos = [];
 	arr_event = [];
-	favorite_load = [];
 	// Seis fíos que van collendo equipos da cola (ver load_favoritos): cada un
 	// colle o seguinte en canto remata o seu, sen agardar quendas de 300 ms
 	var por_cargar = calendario.slice();
+	var progreso = progreso_carga(por_cargar);
 	var tarefas_calendario = [];
 	// o número de fíos calcúlase antes: os propios fíos van baleirando
 	// por_cargar, así que na condición do for iría decrecendo
@@ -38,14 +37,13 @@ async function load_calendario(addHistory = true) {
 		tarefas_calendario.push((async function () {
 			while (por_cargar.length > 0) {
 				var equipo = por_cargar.shift();
-				favorite_load.push(equipo);
+				var ok = false;
 				try {
-					await get_data_equipo_async_calendario(equipo);
+					ok = await get_data_equipo_async_calendario(equipo);
 				} catch (e) {
 					console.error('calendario:', e.message);
 				}
-				if (favorite_load.length > 0)
-					$('#equipo_load').html(' (Cargando datos, pendientes ' + favorite_load.length + ')');
+				progreso.marca(equipo, ok);
 			}
 		})());
 	}
@@ -82,7 +80,7 @@ async function load_calendario(addHistory = true) {
 		Promise.all(tarefas_calendario),
 		new Promise(r => setTimeout(r, 30000))
 	]);
-	$('#equipo_load').html('');
+	progreso.remata();
 
 	// Na lenda o texto vai en negro (posto no propio markup, así vale tamén para
 	// os equipos sen datos) e en branco só nos equipos con partido esta semán,
@@ -190,7 +188,6 @@ async function get_data_equipo_async_calendario(cod_equipo) {
 	return fetch(url)
 		.then(response => {
 			if (!response.ok) {
-				favorite_load.pop();
 				throw new Error('Network response was not ok');  // Handle HTTP errors
 			}
 			return response.json();
@@ -199,15 +196,14 @@ async function get_data_equipo_async_calendario(cod_equipo) {
 			if (data) {
 				show_error(data, false);
 				show_portada_equipo_calendario(data.data, cod_equipo);
-				favorite_load.pop();
+				return true;
 			} else {
-				favorite_load.pop();
 				throw new Error('No data found in response');
 			}
 		})
 		.catch(error => {
-			favorite_load.pop();
 			console.error('Get equipo "' + cod_equipo + '" error:', error.message);  // Log the error
+			return false;
 		});
 }
 
